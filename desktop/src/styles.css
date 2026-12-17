@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Consolas,
+    monospace;
+
+  /* Dark neutrals tinted toward the brand's deep blue base. */
+  --color-ink-950: #050a12;
+  --color-ink-900: #070d17;
+  --color-ink-800: #0d1a2b;
+
+  --color-mist-50: #f4f8fc;
+  --color-mist-100: #e6eef7;
+  --color-mist-300: #b8c7da;
+  --color-mist-400: #91a4bd;
+  --color-mist-500: #7086a1;
+
+  --color-signal-200: #b6f5ec;
+  --color-signal-300: #7de3d4;
+  --color-signal-400: #4fd1c5;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-ink-950);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100svh;
+    overflow-x: hidden;
+    background-color: var(--color-ink-950);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100svh;
+  }
+
+  .font-mono {
+    font-variant-numeric: slashed-zero;
+  }
+
+  ::selection {
+    background-color: rgba(125, 227, 212, 0.28);
+    color: var(--color-mist-50);
+  }
+}
+
+@layer components {
+  .shell-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        70% 55% at 16% 0%,
+        rgba(79, 209, 197, 0.16) 0%,
+        rgba(79, 209, 197, 0.07) 36%,
+        rgba(79, 209, 197, 0) 72%
+      ),
+      radial-gradient(
+        55% 50% at 100% 100%,
+        rgba(99, 102, 241, 0.14) 0%,
+        rgba(99, 102, 241, 0.06) 42%,
+        rgba(99, 102, 241, 0) 76%
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-ink-900) 0%,
+        #060c16 50%,
+        var(--color-ink-950) 100%
+      );
+  }
+
+  .shell-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(
+      ellipse 75% 65% at 50% 38%,
+      black 10%,
+      transparent 78%
+    );
+  }
+}
