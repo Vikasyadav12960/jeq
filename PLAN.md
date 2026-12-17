@@ -1,4 +1,4 @@
-﻿# Jeq â€” Build Plan (v0.1.0)
+﻿# Jeq — Build Plan (v0.1.0)
 
 Local-first, provider-independent desktop AI assistant with a Jellico-inspired
 3D jelly character and a multi-agent engine. Windows 11 first, Linux later.
@@ -13,15 +13,15 @@ small team of agents plan, split, work, and hand back one result.
 
 | Item | Status |
 | --- | --- |
-| Node / npm / pnpm | 22.23.1 / 12.0.2 / 12.26.0 â€” ready |
-| Python | 3.11.15 + 3.14.6, `uv` 0.11.31 â€” use 3.11 for engine |
-| Rust | 1.100.1 (msvc host) â€” installed |
-| MSVC Build Tools + Windows SDK | **MISSING** â€” required for Tauri/Rust linking |
+| Node / npm / pnpm | 22.23.1 / 12.0.2 / 12.26.0 — ready |
+| Python | 3.11.15 + 3.14.6, `uv` 0.11.31 — use 3.11 for engine |
+| Rust | 1.100.1 (msvc host) — installed |
+| MSVC Build Tools + Windows SDK | Installed 2026-12-17 (Build Tools 2022 + SDK 10.0.26100) |
 | WebView2 runtime | 159.x installed |
 | Ollama | 0.40.23, only `hermes3:latest` (4.7 GB) pulled |
 | GPU / RAM / CPU | RTX 3050 Laptop 4 GB, 15.3 GB RAM, Ryzen 7 170 (8c/16t) |
 | Disk free | 166 GB |
-| Git | 2.56.1 â€” ready |
+| Git | 2.56.1 — ready |
 
 **Implication:** everything is ready except the C++ build tools. Tauri cannot
 compile until Visual Studio Build Tools (Desktop C++ workload) + Windows SDK
@@ -34,7 +34,7 @@ are installed via winget.
    memory. Python still does the embedding call.
 2. **Python as a Tauri sidecar, proven early.** Keep the engine runnable
    standalone (`uv run`) for tests, but freeze it with PyInstaller and bundle
-   it in the installer. Do a packaging smoke test at M1, not only at M10 â€”
+   it in the installer. Do a packaging smoke test at M1, not only at M10 —
    it's the biggest hidden risk in this stack.
 3. **Multi-agent = one shared model + task queue on 4 GB VRAM.** No
    simultaneous local inference. Agents are roles/instructions/step loops
@@ -58,7 +58,7 @@ are installed via winget.
 ## 3. Architecture (fixed decisions)
 
 ```
-Desktop (Tauri 2 + React/TS + Tailwind + R3F)  <â€” localhost HTTP/SSE, token â€”>
+Desktop (Tauri 2 + React/TS + Tailwind + R3F)  <— localhost HTTP/SSE, token —>
 Engine (Python 3.11 + FastAPI)
    core/       orchestrator, event bus, run state
    models/     provider adapters (Ollama, LM Studio, OpenAI-compatible, OpenAI, Anthropic, Gemini)
@@ -100,15 +100,15 @@ No placeholders presented as complete.
 
 ## 5. Team Zero ownership
 
-- `blueprint` â€” architecture contracts (engine API schema, event protocol), ADRs
-- `forge` â€” engine (core, models, agents, tools, memory)
-- `pixel` â€” React/Tauri UI, design system, 3D jelly
-- `ledger` â€” repo bootstrap, Tauri/PyInstaller packaging, CI, release pipeline
-- `probe` â€” acceptance tests per milestone, E2E with Ollama
-- `sentinel` â€” key storage, permissions, threat model, CSP
-- `quill` â€” README, docs, privacy/security pages, changelog
-- `scout` â€” provider API details, Cloudflare/Pages verification, 3D technique research
-- `echo` â€” review of milestone diffs before advancing
+- `blueprint` — architecture contracts (engine API schema, event protocol), ADRs
+- `forge` — engine (core, models, agents, tools, memory)
+- `pixel` — React/Tauri UI, design system, 3D jelly
+- `ledger` — repo bootstrap, Tauri/PyInstaller packaging, CI, release pipeline
+- `probe` — acceptance tests per milestone, E2E with Ollama
+- `sentinel` — key storage, permissions, threat model, CSP
+- `quill` — README, docs, privacy/security pages, changelog
+- `scout` — provider API details, Cloudflare/Pages verification, 3D technique research
+- `echo` — review of milestone diffs before advancing
 
 ## 6. Order of first work (once MSVC is installed)
 
@@ -117,22 +117,23 @@ No placeholders presented as complete.
    shell, API contract doc, git init, first commit.
 3. M1 packaging risk burn.
 4. M2 visual identity with pixel (original assets).
-5. M3â€“M4 get real local conversations working.
+5. M3–M4 get real local conversations working.
 
 ## 7. Decisions (resolved 2026-12-17)
 
 - **Approved all recommended changes:** sqlite-vec + FTS5 memory, Python
   sidecar proven at M1, shared-model agent queue, honest sandbox scope,
   original identity/assets, World Engine as lightweight predictive layer.
-- **MSVC Build Tools + Windows SDK:** approved, installing via winget.
-- **Project location:** `C:\Users\jeq\Desktop\jeq` (moved off OneDrive
+- **MSVC Build Tools + Windows SDK:** installed via winget (exit 0).
+- **Project location:** `C:\Users\Zexx\Desktop\jeq` (moved off OneDrive
   Desktop to avoid sync/lock problems with node_modules, Cargo target, venvs).
 - **Still open (decide by M10):** installer code signing (cert vs unsigned +
   portable zip), character name/branding, license.
 
 ## 8. Status
 
-- M0: in progress â€” git repo initialized, engine skeleton, desktop scaffold,
-  and docs in progress.
-
-
+- M0: **complete** (commit `093b2f9`, 2026-12-17). Engine skeleton + tests green,
+  FastAPI `/health` live-verified, Tauri 2 shell compiles (`cargo build` ->
+  `jeq.exe`), React build verified, docs + API contract written, MSVC Build
+  Tools + Windows SDK installed, motion/graphics skills downloaded and indexed
+  in `skills.md`. Next: M1 (desktop foundation + sidecar packaging risk burn).

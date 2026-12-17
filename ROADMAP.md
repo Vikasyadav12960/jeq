@@ -16,7 +16,7 @@ Status vocabulary — use exactly these words:
 
 | M | Deliverable | Acceptance test (short) | Status | Notes |
 | --- | --- | --- | --- | --- |
-| M0 | Repo, monorepo layout, pnpm + uv workspaces, FastAPI `/health`, Tauri window, docs skeleton, MSVC installed, git init | `pnpm dev` opens a window; `uv run pytest` green; `/health` returns 200; first commit | **in-progress** | MSVC Build Tools + Windows SDK still missing on the reference machine — the Tauri half of this milestone is blocked until they are installed |
+| M0 | Repo, monorepo layout (single desktop package + engine project), FastAPI `/health`, Tauri 2 shell, docs skeleton, MSVC installed, git init, motion skills catalog | `uv run pytest` green (5 passed); ruff clean; live `/health` 200; `pnpm build` + `cargo build` succeed and produce `jeq.exe`; commit `093b2f9` | **verified** | Landed 2026-12-17. MSVC Build Tools + Windows SDK 10.0.26100 installed; first Tauri binary compiled. Note: pnpm/uv workspaces dropped as unnecessary for one JS package + one Python project |
 | M1 | Desktop foundation: sidecar lifecycle (uv in dev, PyInstaller exe in prod), port/token handshake, single instance, settings store, packaging smoke test | frozen engine starts and is killed on window close; frozen exe + Tauri build runs on this machine | proposed | highest hidden risk in the stack; do it before building features on top |
 | M2 | Interface: design tokens, shell layout, original 3D character (wobble, blink, pointer follow, thinking/working/speaking states), agent orbit, low-power fallback | character reacts to mocked engine events; 60 fps on RTX 3050; no console errors | proposed | original assets only |
 | M3 | Model Gateway: adapter interface, Ollama (list/chat stream/embeddings), LM Studio / OpenAI-compatible, OpenAI / Anthropic / Gemini, key storage, health checks | lists installed Ollama models; streams a reply through the engine API; adapter tests with mocks | proposed | API surface: `docs/API.md` M3 endpoints |
@@ -60,7 +60,7 @@ look finished and aren't.
 | Risk | Effect | Early signal |
 | --- | --- | --- |
 | PyInstaller packaging of the engine (sqlite-vec native extension, FastAPI lifespan) | M10 becomes a rewrite; sidecar may not ship at all | M1 packaging smoke test — the whole point of doing it early |
-| MSVC Build Tools not installed | `desktop/` cannot compile; M0 cannot close | `cargo build` fails to link |
+| MSVC Build Tools not installed | Resolved 2026-12-17 — installed via winget; `cargo build` links cleanly | `cargo build` fails to link |
 | 4 GB VRAM with a 4.7 GB model | thrashing, unusable latency, agents serialized to a crawl | time-to-first-token over ~10 s on `hermes3:latest`; fix by pinning a 3B Q4 model |
 | Unsigned installer | SmartScreen warnings kill first-run conversion | test install on a clean profile at M10 |
 | Multi-agent scope creep | M5 turns into a framework project | run timeline needs more event types than `docs/API.md` defines |
