@@ -1,0 +1,311 @@
+/* ==========================================================================
+   What he does — a small-bakery Tuesday, four full-width coloured blocks
+   ========================================================================== */
+
+.day {
+  position: relative;
+  background: #fff4f5;
+}
+
+.day-intro {
+  padding: clamp(78px, 9vw, 124px) 0 clamp(46px, 6vw, 78px);
+}
+
+.day-intro-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: end;
+  gap: 24px clamp(28px, 5vw, 72px);
+}
+
+.day-intro-copy > p {
+  max-width: 48ch;
+  color: var(--ink-soft);
+  font-size: clamp(1.04rem, 1.3vw, 1.18rem);
+  line-height: 1.6;
+}
+
+.day-intro-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 9px 16px 9px 13px;
+  border: 1px solid rgba(43, 23, 18, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 1px 0 #fff;
+  color: #3b2018;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tuesday-pin {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #ff6a5c;
+  box-shadow: 0 0 0 3px rgba(255, 106, 92, 0.2);
+}
+
+.day-block {
+  position: relative;
+  padding: clamp(52px, 7vw, 92px) 0;
+  overflow: hidden;
+  color: #2b1712;
+  --focus: #2b1712;
+}
+
+.day-block--lawyer {
+  background: linear-gradient(180deg, #ffe0bf 0%, #ffd7ae 100%);
+}
+
+.day-block--accountant {
+  background: linear-gradient(180deg, #74d07c 0%, #63c96c 100%);
+  color: #10250f;
+}
+
+.day-block--support {
+  background: linear-gradient(180deg, #ffa598 0%, #ff9587 100%);
+}
+
+.day-block--teacher {
+  background: linear-gradient(180deg, #d4c5ff 0%, #c7b6ff 100%);
+  color: #1e1642;
+}
+
+.day-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(26px, 5vw, 76px);
+}
+
+.day-block--flip .day-visual {
+  order: 2;
+}
+
+.day-visual {
+  position: relative;
+}
+
+.day-time-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(280px, 30vw, 372px);
+}
+
+.day-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(6.4rem, 15vw, 13.5rem);
+  line-height: 0.8;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 4px 0 rgba(43, 23, 18, 0.06);
+  user-select: none;
+  pointer-events: none;
+}
+
+.day-block--lawyer .day-time {
+  color: rgba(255, 250, 240, 0.85);
+}
+
+.day-block--accountant .day-time {
+  color: rgba(243, 255, 236, 0.78);
+}
+
+.day-block--support .day-time {
+  color: rgba(255, 244, 236, 0.8);
+}
+
+.day-block--teacher .day-time {
+  color: rgba(250, 246, 255, 0.82);
+}
+
+.day-blob-accent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: clamp(190px, 22vw, 270px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 68%);
+  pointer-events: none;
+}
+
+.day-doodle {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  max-width: 100%;
+  height: clamp(230px, 25vw, 310px);
+  overflow: visible;
+  filter: drop-shadow(0 22px 18px rgba(43, 23, 18, 0.2));
+}
+
+.day-copy {
+  max-width: 520px;
+}
+
+.day-say {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.day-say-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: color-mix(in srgb, currentColor 86%, transparent);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.day-step {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(43, 23, 18, 0.86);
+  color: #fff5e8;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.day-bubble {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 14px 20px;
+  border-radius: 20px 20px 20px 6px;
+  background: #2b1712;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 26px -18px rgba(43, 23, 18, 0.6);
+  color: #fff4e8;
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.day-title {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
+  line-height: 1;
+  letter-spacing: 0.004em;
+  text-wrap: balance;
+}
+
+.day-body {
+  max-width: 46ch;
+  margin-top: 14px;
+  color: color-mix(in srgb, currentColor 88%, transparent);
+  font-size: clamp(1.04rem, 1.25vw, 1.16rem);
+  font-weight: 500;
+  line-height: 1.58;
+}
+
+.day-get {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 22px;
+  padding: 16px 20px;
+  border: 1px solid rgba(43, 23, 18, 0.1);
+  border-radius: 20px;
+  background: rgba(255, 251, 244, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  color: #2b1712;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.day-get span {
+  color: rgba(43, 23, 18, 0.68);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .day-intro-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .day-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .day-block--flip .day-visual {
+    order: 0;
+  }
+
+  .day-time-wrap {
+    min-height: clamp(230px, 46vw, 320px);
+  }
+
+  .day-copy {
+    max-width: 580px;
+  }
+}
+
+@media (max-width: 560px) {
+  .day-block {
+    padding: 46px 0 50px;
+  }
+
+  .day-time-wrap {
+    min-height: 220px;
+  }
+
+  .day-time {
+    font-size: clamp(5.6rem, 27vw, 9rem);
+  }
+
+  .day-doodle {
+    height: clamp(200px, 56vw, 264px);
+  }
+
+  .day-title {
+    font-size: 2.05rem;
+  }
+
+  .day-bubble {
+    padding: 13px 17px;
+    border-radius: 18px 18px 18px 6px;
+  }
+
+  .day-get {
+    padding: 14px 17px;
+  }
+}

@@ -1,0 +1,368 @@
+/* ==========================================================================
+   You stay the boss — deep plum approval demo + trust cards
+   ========================================================================== */
+
+.boss {
+  position: relative;
+  padding: clamp(84px, 10vw, 138px) 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f7eeff;
+  --focus: #ffd76a;
+  background: linear-gradient(170deg, #2a1744 0%, #24143a 48%, #1d0f30 100%);
+}
+
+.boss-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.boss-glow--a {
+  top: -14%;
+  left: -8%;
+  width: 46vw;
+  max-width: 560px;
+  aspect-ratio: 1;
+  background: rgba(140, 107, 255, 0.34);
+}
+
+.boss-glow--b {
+  right: -10%;
+  bottom: -18%;
+  width: 42vw;
+  max-width: 520px;
+  aspect-ratio: 1;
+  background: rgba(22, 181, 138, 0.2);
+}
+
+.boss-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--grain-url);
+  background-size: 180px 180px;
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.boss-grid {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  align-items: center;
+  gap: clamp(30px, 5vw, 72px);
+}
+
+.boss .section-title {
+  color: #fdf7ff;
+}
+
+.boss-lede {
+  max-width: 46ch;
+  margin-top: 18px;
+  color: rgba(247, 238, 255, 0.8);
+  font-size: clamp(1.04rem, 1.3vw, 1.18rem);
+  line-height: 1.58;
+}
+
+/* ---------- trust cards ---------- */
+
+.trust-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.trust-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px 16px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.trust-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 15px;
+  background: rgba(156, 240, 197, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #9cf0c5;
+}
+
+.trust-icon--own {
+  background: rgba(255, 215, 106, 0.16);
+  color: #ffd76a;
+}
+
+.trust-icon--forget {
+  background: rgba(255, 143, 166, 0.18);
+  color: #ffb3c6;
+}
+
+.trust-card h3 {
+  color: #fdf7ff;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.trust-card p {
+  margin-top: 4px;
+  color: rgba(247, 238, 255, 0.76);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- approval card ---------- */
+
+.boss-demo {
+  min-width: 0;
+}
+
+.approval-card {
+  position: relative;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: clamp(26px, 3vw, 34px);
+  background: linear-gradient(180deg, #fffaf4 0%, #fff2e8 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 40px 70px -34px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #2b1712;
+  --focus: #2b1712;
+}
+
+.approval-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 4px 4px 14px;
+  border-bottom: 1px solid rgba(43, 23, 18, 0.1);
+}
+
+.approval-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.approval-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffe2d6;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.approval-avatar svg {
+  width: 40px;
+  height: 40px;
+}
+
+.approval-id-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.approval-id-text strong {
+  color: #2b1712;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.approval-id-text span {
+  color: rgba(43, 23, 18, 0.66);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.approval-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(43, 23, 18, 0.07);
+  color: #4a2a1c;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.approval-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #e0a12a;
+}
+
+.approval-status--sent {
+  background: #dcf7e9;
+  color: #0d4630;
+}
+
+.approval-status--sent .approval-status-dot {
+  background: #1f9a63;
+}
+
+.approval-status--held {
+  background: #ffe9c9;
+  color: #5a3608;
+}
+
+.approval-status--held .approval-status-dot {
+  background: #d8841a;
+}
+
+.approval-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 2px 16px;
+}
+
+.approval-msg {
+  max-width: 94%;
+  padding: 16px 18px 17px;
+  border-radius: 22px 22px 22px 7px;
+  background: linear-gradient(180deg, #33203f 0%, #25142f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 26px -18px rgba(37, 20, 47, 0.7);
+  color: #fff6ff;
+}
+
+.approval-msg-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #c9b3ff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.approval-msg p {
+  font-size: clamp(1.02rem, 1.35vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.48;
+}
+
+.approval-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-left: auto;
+  max-width: 94%;
+  padding: 14px 16px;
+  border-radius: 20px 20px 7px 20px;
+  font-size: 15.5px;
+  line-height: 1.48;
+}
+
+.approval-reply strong {
+  font-weight: 800;
+}
+
+.approval-reply--sent {
+  border: 1px solid #a9e6c9;
+  background: #e2f8ee;
+  color: #0d3a29;
+}
+
+.approval-reply--held {
+  border: 1px solid #f3cf94;
+  background: #fff0d7;
+  color: #4f2f07;
+}
+
+.approval-reply-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.approval-actions .btn {
+  flex: 1 1 auto;
+}
+
+.approval-actions .approval-reset {
+  flex: 0 1 auto;
+}
+
+.approval-note {
+  margin-top: 12px;
+  padding: 0 4px 2px;
+  color: rgba(43, 23, 18, 0.64);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 960px) {
+  .boss-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .approval-card {
+    max-width: 600px;
+  }
+}
+
+@media (max-width: 560px) {
+  .trust-card {
+    padding: 14px;
+  }
+
+  .approval-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .approval-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .approval-actions .approval-reset {
+    flex: 1 1 100%;
+  }
+}

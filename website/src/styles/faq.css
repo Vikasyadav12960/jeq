@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Fair questions — apricot FAQ accordion
+   ========================================================================== */
+
+.faq {
+  position: relative;
+  padding: clamp(84px, 10vw, 138px) 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #34180c;
+  --focus: #34180c;
+  background:
+    radial-gradient(60% 50% at 12% 10%, #ffbb82 0%, rgba(255, 187, 130, 0) 70%),
+    linear-gradient(180deg, #ffa968 0%, #ff9e5e 100%);
+}
+
+.faq-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--grain-url);
+  background-size: 180px 180px;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: start;
+  gap: clamp(30px, 5vw, 72px);
+}
+
+.faq-aside {
+  position: sticky;
+  top: 106px;
+}
+
+.faq-title {
+  color: #34180c;
+}
+
+.faq-lede {
+  max-width: 34ch;
+  margin-top: 16px;
+  color: rgba(52, 24, 12, 0.84);
+  font-size: clamp(1.04rem, 1.3vw, 1.18rem);
+  line-height: 1.55;
+}
+
+.faq-mascot {
+  position: relative;
+  width: clamp(190px, 20vw, 240px);
+  margin: 26px 0 6px 6px;
+}
+
+.faq-doodle {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 20px 18px rgba(94, 40, 10, 0.28));
+  animation: faq-wobble 5.4s ease-in-out infinite alternate;
+}
+
+@keyframes faq-wobble {
+  from {
+    transform: translateY(-4px) rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(4px) rotate(2.5deg);
+  }
+}
+
+.faq-hmm {
+  position: absolute;
+  top: 4%;
+  right: -12%;
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 16px 16px 16px 5px;
+  background: #fffaf2;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 12px 20px -14px rgba(94, 40, 10, 0.55);
+  color: #34180c;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1;
+  transform: rotate(5deg);
+}
+
+.faq-ask {
+  margin-top: 14px;
+  color: rgba(52, 24, 12, 0.86);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.faq-ask a {
+  color: #34180c;
+  font-weight: 800;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.faq-ask a:hover {
+  color: #6b2a0c;
+}
+
+/* ---------- accordion ---------- */
+
+.faq-list-wrap {
+  min-width: 0;
+}
+
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-item {
+  border: 1px solid rgba(52, 24, 12, 0.1);
+  border-radius: clamp(22px, 2.4vw, 28px);
+  background: rgba(255, 248, 240, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.faq-item.is-open {
+  border-color: rgba(255, 255, 255, 0.95);
+  background: #fffaf3;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 26px 40px -30px rgba(94, 40, 10, 0.6);
+}
+
+.faq-q {
+  margin: 0;
+}
+
+.faq-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px 14px 24px;
+  border: 0;
+  border-radius: clamp(22px, 2.4vw, 28px);
+  background: transparent;
+  color: #34180c;
+  text-align: left;
+}
+
+.faq-question {
+  font-size: clamp(1.08rem, 1.6vw, 1.32rem);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+.faq-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(52, 24, 12, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #34180c;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.3s var(--ease-pop);
+}
+
+.faq-trigger:hover .faq-icon {
+  transform: scale(1.06) rotate(6deg);
+}
+
+.faq-item.is-open .faq-icon {
+  background: #2b1712;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #fff4e8;
+  transform: none;
+}
+
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--ease-out);
+}
+
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+.faq-panel-inner p {
+  max-width: 64ch;
+  padding: 0 64px 24px 24px;
+  color: rgba(52, 24, 12, 0.84);
+  font-size: 16px;
+  line-height: 1.62;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .faq-grid {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .faq-aside {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 20px;
+  }
+
+  .faq-aside .eyebrow,
+  .faq-aside .faq-title,
+  .faq-aside .faq-lede {
+    grid-column: 1;
+  }
+
+  .faq-mascot {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    width: clamp(140px, 22vw, 200px);
+    margin: 0;
+  }
+
+  .faq-ask {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .faq-aside {
+    display: block;
+  }
+
+  .faq-mascot {
+    width: 150px;
+    margin: 18px 0 4px 6px;
+  }
+
+  .faq-hmm {
+    right: -22%;
+  }
+
+  .faq-trigger {
+    min-height: 64px;
+    padding: 12px 12px 12px 18px;
+    gap: 12px;
+  }
+
+  .faq-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .faq-panel-inner p {
+    padding: 0 18px 20px;
+    font-size: 15.5px;
+  }
+}
