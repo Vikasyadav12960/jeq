@@ -1,3 +1,5 @@
+# The one .gitignore for the whole Jeq repo (root, engine, desktop, website).
+
 # Dependencies
 node_modules/
 .pnpm-store/
@@ -5,11 +7,14 @@ node_modules/
 # Frontend builds
 dist/
 dist-ssr/
-desktop/src-tauri/gen/
+.preview/
+*.local
 
 # Rust / Tauri
 target/
 desktop/src-tauri/target/
+desktop/src-tauri/gen/
+desktop/src-tauri/binaries/
 
 # Python
 .venv/
@@ -38,11 +43,16 @@ release/
 *.AppImage
 
 # Tooling
-.playwright-cli/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .idea/
 *.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # OS
+.DS_Store
 Thumbs.db
 desktop.ini

@@ -80,10 +80,31 @@ Jeq installer.
 | `talking-head-b-roll` | `skills/iart/talking-head-b-roll/` | B-roll over recording |
 | `generative-media-director` | `skills/frankxai/generative-media-director/` | Generative media direction |
 
+## Project skills (written for this repo)
+
+These three live under [`skills/jeq/`](skills/jeq/) and are the ones to read
+first when touching Jeq itself. They capture decisions already made in
+[ARCHITECTURE.md](ARCHITECTURE.md) and [docs/API.md](docs/API.md) so a fresh
+agent doesn't re-litigate them. Original work, MIT with the rest of Jeq.
+
+| Skill | Path | Use for |
+| --- | --- | --- |
+| `jeq-particle-jelly` | `skills/jeq/jeq-particle-jelly/` | The hero 3D jelly and the 3D-styled mascot icons: material, palette props, particle disintegration + electric arcs on role change, reduced-motion and WebGL fallbacks, the one-context rule |
+| `jeq-engine-backend` | `skills/jeq/jeq-engine-backend/` | Python sidecar work: loopback-only bind, per-launch bearer token, stdout ready handshake, parent-PID watchdog, settings store, graceful shutdown, PyInstaller smoke tests |
+| `jeq-site` | `skills/jeq/jeq-site/` | The public landing page in `website/`: page structure, honest copy rules, contact single-source, design tokens, performance budget, single root `.gitignore`, browser verification |
+
+Environment skills that pair with the list above (installed in the agent
+runtime, not vendored here): `web-design-preferences` (always for frontend),
+`web-design-guidelines` (UI review), and `design-taste-frontend` (art
+direction for new pages and redesigns — original assets, plain language, real
+responsive check).
+
 ## Rules of use for Jeq
 
 1. **Load `web-design-preferences` first** for any frontend work; these motion
-   skills layer on top of it, they don't replace it.
+   skills layer on top of it, they don't replace it. For new site work also use
+   `design-taste-frontend`, then check the result against
+   `web-design-guidelines`.
 2. **Respect `prefers-reduced-motion`** — every skill here treats the
    reduced-motion path as required, and so do we.
 3. **Performance budget:** 60 fps on the RTX 3050 laptop and a usable fallback

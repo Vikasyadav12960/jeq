@@ -1,6 +1,0 @@
-node_modules/
-dist/
-.preview/
-.playwright-cli/
-*.local
-.DS_Store

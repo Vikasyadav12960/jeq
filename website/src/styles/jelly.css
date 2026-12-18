@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Jelly doodle wrapper + Canvas2D electric dissolve overlay
+   ========================================================================== */
+
+.jelly-doodle {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 1;
+  max-width: 100%;
+  line-height: 0;
+  vertical-align: middle;
+  isolation: isolate;
+}
+
+.jelly-doodle-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.jelly-burst-canvas {
+  position: absolute;
+  inset: -8%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.jelly-doodle:focus-visible {
+  outline: 3px solid var(--focus, #2b1712);
+  outline-offset: 6px;
+  border-radius: 28px;
+}
+
+.jelly-doodle.is-bursting > .jelly-doodle-svg {
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jelly-doodle.is-bursting > .jelly-doodle-svg {
+    will-change: auto;
+  }
+}

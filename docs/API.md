@@ -3,11 +3,13 @@
 The contract between the desktop app and the engine. The engine can be exercised
 without the desktop app; this document is the only source of truth for shapes.
 
-**Implementation status: none.** Every endpoint below is a specification. Each is
-tagged with the milestone that delivers it. Until that milestone is `done` in
-[ROADMAP.md](../ROADMAP.md), the endpoint does not exist — a route that returns
-canned data while claiming to be implemented is a defect (see the completion
-policy).
+**Implementation status: partial (M1).** Implemented in `engine/`:
+`GET /health` (M0), `POST /api/v1/engine/shutdown`, `GET /api/v1/settings`, and
+`PATCH /api/v1/settings` (M1). Every other endpoint below is a specification.
+Each is tagged with the milestone that delivers it. Until that milestone is
+`done` in [ROADMAP.md](../ROADMAP.md), the endpoint does not exist — a route
+that returns canned data while claiming to be implemented is a defect (see the
+completion policy).
 
 ---
 
@@ -19,10 +21,11 @@ policy).
 http://127.0.0.1:<ephemeral>/api/v1
 ```
 
-The port is chosen by the engine at startup and reported in the stdout handshake
-(`{"event":"ready","port":51234}`) — see
-[ARCHITECTURE.md §2](../ARCHITECTURE.md). Clients must never hardcode a port.
-`/health` is outside the version prefix.
+The port is chosen by the engine at startup and reported in the single stdout
+handshake line (`{"event":"ready","port":51234,"version":"0.1.0","pid":12345}`)
+— see [ARCHITECTURE.md §2](../ARCHITECTURE.md). Everything else the engine logs
+goes to stderr. Clients must never hardcode a port. `/health` is outside the
+version prefix.
 
 ### Authentication
 
@@ -32,9 +35,16 @@ Every `/api/*` request requires:
 Authorization: Bearer <per-launch token>
 ```
 
-The token is generated per launch and dies with the process. `/health` is the
-only unauthenticated route, and it returns nothing sensitive. Missing or wrong
-token → `401 unauthorized`.
+The desktop shell generates a 32-byte hex token per launch and passes it in
+`JEQ_ENGINE_TOKEN` (never argv or disk). A standalone engine generates one with
+`secrets.token_hex(32)` when the variable is unset; a frozen executable refuses
+to start without it. The token dies with the process. `/health` is the only
+unauthenticated route, and it returns nothing sensitive. Missing or wrong token
+→ `401 unauthorized` with `WWW-Authenticate: Bearer` and the error envelope:
+
+```json
+{"error":{"code":"unauthorized","message":"Missing or invalid bearer token.","details":{}}}
+```
 
 ### Content
 
@@ -101,6 +111,9 @@ Non-2xx responses use one envelope:
 | Method | Path | Milestone | Purpose |
 | --- | --- | --- | --- |
 | GET | `/health` | **M0** | liveness + version, no auth |
+| POST | `/api/v1/engine/shutdown` | **M1** | graceful engine exit (called by the desktop shell on window close) |
+| GET | `/api/v1/settings` | **M1** | read non-secret app settings from `config.json` |
+| PATCH | `/api/v1/settings` | **M1** | update non-secret app settings |
 | GET | `/api/v1/models` | M3 | installed/available models, grouped by provider |
 | GET | `/api/v1/providers` | M3 | configured providers, key status (no secrets) |
 | PUT | `/api/v1/providers/{id}` | M3 | set non-secret provider config |
@@ -161,6 +174,91 @@ M0 returns exactly these three fields. `uptime_s`, `db` (`"ok"` | `"degraded"` |
 the engine reports no fake health data. The desktop app treats anything other
 than `200` + `status: "ok"` as "engine failed to start" and shows the
 startup-failure screen with captured stderr.
+
+---
+
+## 2.1 Engine shutdown — M1
+
+```
+POST /api/v1/engine/shutdown
+```
+
+Bearer required. No request body.
+
+**202**
+
+```json
+{ "status": "shutting_down" }
+```
+
+The engine sets its graceful-exit flag as a background task after the response
+is sent (uvicorn graceful timeout 2 s). The desktop shell calls this on window
+close, waits up to 3 s, then kills the process tree if it has not exited. The
+same shutdown runs when `JEQ_PARENT_PID` disappears (2 s poll) or on
+SIGINT/SIGTERM. Nothing else is guaranteed to be delivered after the `202`.
+
+---
+
+## 2.2 Settings — M1
+
+Non-secret app settings persisted in `%APPDATA%/jeq/config.json` (data dir
+overridable with `JEQ_DATA_DIR`). API keys never live here — they go to Windows
+Credential Manager in M3.
+
+### Settings object
+
+```json
+{
+  "default_provider": "ollama",
+  "default_model": null,
+  "workspace_root": "C:\\Users\\you\\AppData\\Roaming\\jeq\\workspace",
+  "theme": "system",
+  "onboarding_complete": false
+}
+```
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `default_provider` | string | `"ollama"` | provider id; not validated against M3 providers yet |
+| `default_model` | string \| null | `null` | `null` means "not chosen yet" |
+| `workspace_root` | string | `<data_dir>/workspace` | absolute path; an empty stored value resolves to the default |
+| `theme` | `system` · `light` · `dark` | `system` | |
+| `onboarding_complete` | boolean | `false` | |
+
+### GET /api/v1/settings
+
+Bearer required. **200** returns the settings object above. A missing or corrupt
+`config.json` reads as defaults (a corrupt file logs a warning to stderr) and
+never fails the request. The directory is created lazily on the first write.
+
+### PATCH /api/v1/settings
+
+Bearer required. Request body is any subset of the settings fields:
+
+```json
+{ "theme": "dark", "onboarding_complete": true }
+```
+
+**200** returns the full settings object after the merge. Writes are atomic
+(temp file in the data directory, then `os.replace`).
+
+- Unknown field → `422 validation_failed` (typos are not silently ignored).
+- A field whose name looks like a secret — case-insensitive substring `key`,
+  `token`, `secret`, `password`, `credential`, `bearer`, or `authorization` —
+  → `422 validation_failed` with `details.errors[0].type: "secret_field"`.
+  Secrets belong in the OS credential store, never in `config.json`.
+- `workspace_root: null` is rejected; `default_model: null` clears the model.
+- Wrong value type, or a `theme` outside the three values → `422 validation_failed`.
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Field 'api_key' looks like a secret; secrets are never stored in config.json.",
+    "details": { "errors": [{ "loc": "api_key", "type": "secret_field", "msg": "secret" }] }
+  }
+}
+```
 
 ---
 

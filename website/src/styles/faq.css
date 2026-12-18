@@ -58,9 +58,11 @@
 .faq-doodle {
   width: 100%;
   height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 20px 18px rgba(94, 40, 10, 0.28));
   animation: faq-wobble 5.4s ease-in-out infinite alternate;
+}
+
+.faq-doodle > .jelly-doodle-svg {
+  filter: drop-shadow(0 20px 18px rgba(94, 40, 10, 0.28));
 }
 
 @keyframes faq-wobble {

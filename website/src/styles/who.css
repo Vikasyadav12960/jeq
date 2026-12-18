@@ -136,7 +136,9 @@
   width: auto;
   max-width: 100%;
   height: clamp(240px, 25vw, 320px);
-  overflow: visible;
+}
+
+.role-doodle > .jelly-doodle-svg {
   filter: drop-shadow(0 22px 20px color-mix(in srgb, var(--role-dark) 34%, transparent));
 }
 

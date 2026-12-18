@@ -72,35 +72,43 @@ Two OS processes, one machine, loopback only.
 
 **Startup sequence**
 
-1. Rust resolves the engine: in dev `uv run uvicorn app.main:app --port 0`, in a
-   packaged build the frozen `jeq-engine.exe`. In dev, port 0 lets the OS pick;
-   in prod the engine also binds port 0.
+1. Rust resolves the engine: in dev `uv run python -m app.serve` (cwd `engine/`),
+   in a packaged build the frozen `jeq-engine.exe` next to the desktop exe. Both
+   bind port 0 (the OS picks) unless `JEQ_PORT` is set explicitly; the port is
+   read back from the bound socket, never from settings.
 2. Rust generates a 32-byte random token, hex-encoded, and passes it as
-   `JEQ_ENGINE_TOKEN` in the child's environment. The token is never written to
-   disk and never appears in argv (argv is world-readable in the process list).
-3. The engine binds `127.0.0.1` on an ephemeral port, then prints exactly one
-   handshake line to stdout:
-   `{"event":"ready","port":51234,"version":"0.1.0","pid":12345}`.
+   `JEQ_ENGINE_TOKEN` in the child's environment, along with `JEQ_PARENT_PID`.
+   The token is never written to disk and never appears in argv (argv is
+   world-readable in the process list).
+3. The engine binds `127.0.0.1` (exclusive bind on Windows) on an ephemeral
+   port, then prints exactly one handshake line to stdout:
+   `{"event":"ready","port":51234,"version":"0.1.0","pid":12345}`. All logs,
+   including uvicorn startup and access logs, go to stderr.
 4. Rust parses that line, health-polls `GET /health` until 200 (2 s budget,
    10 s deadline), then shows the window. If the handshake never arrives, the
    window shows a startup-failure screen with the captured stderr — not a blank
    white window.
-5. On window close, Rust sends a graceful shutdown, waits 3 s, then kills the
-   process tree. No orphaned engines: the engine also self-terminates if its
-   parent PID disappears (watchdog, 2 s poll).
+5. On window close, Rust sends `POST /api/v1/engine/shutdown`, waits 3 s, then
+   kills the process tree. No orphaned engines: the engine also exits when its
+   parent PID disappears (watchdog, 2 s poll) or on SIGINT/SIGTERM.
 
-**Auth rule.** If `JEQ_ENGINE_TOKEN` is set, it is enforced on every `/api/*`
-request (`/health` stays open). In the M0 skeleton the token may be unset so
-standalone `uv run` and tests work on loopback with no config. M1 completes the
-rule above: the engine generates a token when none is supplied, prints the
-ready handshake, and the frozen executable refuses to start without one.
+**Auth rule.** Every `/api/*` request carries `Authorization: Bearer <token>`;
+`/health` is the only open route. There is no unauthenticated mode. If
+`JEQ_ENGINE_TOKEN` is set (the desktop shell always sets it), that token is
+enforced. When it is unset (standalone dev/tests), the engine generates
+`secrets.token_hex(32)` itself and exposes it as `app.state.engine_token`; a
+frozen executable refuses to start without `JEQ_ENGINE_TOKEN`. A non-loopback
+`JEQ_HOST` is refused at startup before binding. A bad or missing token gets
+`401` with `WWW-Authenticate: Bearer` and the `docs/API.md` error envelope.
 
 **Single instance.** Tauri single-instance plugin; a second launch focuses the
 existing window. Two engines pointing at one SQLite file is not supported.
 
-**Standalone.** `uv run uvicorn app.main:app --port 8765` gives a fully usable
-engine with no desktop app. Tests and headless use depend on this, so no engine
-feature may require the Tauri shell to function.
+**Standalone.** `uv run uvicorn app.main:app --port 8765` (or
+`uv run python -m app.serve` for the handshake + ephemeral port) gives a fully
+usable engine with no desktop app. Set `JEQ_ENGINE_TOKEN` when calling `/api/*`
+routes — there is no unauthenticated mode. Tests and headless use depend on
+this, so no engine feature may require the Tauri shell to function.
 
 **Timeouts.** Client HTTP timeout 30 s for normal calls; SSE streams have no
 overall timeout but a 90 s idle timeout, and the UI reconnects with
@@ -210,6 +218,11 @@ Everything local, one directory, no roaming.
 | `%APPDATA%/jeq/logs/engine-YYYY-MM-DD.log` | rotating, 7 days, no prompt content by default |
 | `%APPDATA%/jeq/workspace/` | default root that file tools are jailed to |
 | Windows Credential Manager | API keys, target name `jeq:provider:<id>`, via `keyring` |
+
+`config.json` is owned by `engine/app/core/settings_store.py` (M1) and served
+through `GET/PATCH /api/v1/settings`: writes are atomic (temp file in the same
+directory, then `os.replace`), a missing or corrupt file reads as defaults with
+a stderr warning, and unknown or secret-looking fields are rejected with `422`.
 
 Why one SQLite file: sqlite-vec and FTS5 both live inside it, so a memory search
 is one query instead of a join across stores, and backup is a file copy. There is

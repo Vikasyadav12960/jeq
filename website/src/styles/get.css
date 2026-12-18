@@ -86,7 +86,9 @@
   max-width: 74%;
   height: 90%;
   transform: translate(-50%, -50%);
-  overflow: visible;
+}
+
+.get-doodle > .jelly-doodle-svg {
   filter: drop-shadow(0 22px 20px rgba(110, 24, 44, 0.32));
 }
 

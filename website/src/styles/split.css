@@ -390,7 +390,9 @@
 .mascot-doodle {
   width: 80%;
   height: auto;
-  overflow: visible;
+}
+
+.mascot-doodle > .jelly-doodle-svg {
   filter: drop-shadow(0 6px 5px rgba(12, 50, 100, 0.18));
 }
 

@@ -4,8 +4,10 @@ import secrets
 
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 from starlette.types import ASGIApp
+
+from app.core.errors import error_response
 
 PROTECTED_PREFIXES: tuple[str, ...] = ("/api",)
 
@@ -32,18 +34,18 @@ def is_protected_path(path: str, prefixes: tuple[str, ...] = PROTECTED_PREFIXES)
 
 
 class BearerAuthMiddleware(BaseHTTPMiddleware):
-    """Reject unauthenticated requests to protected prefixes when a token is set.
+    """Require a valid bearer token on protected prefixes.
 
-    ``/health`` and other non-``/api`` routes stay open. When ``token`` is
-    ``None`` or empty, authentication is disabled (standalone/headless runs
-    without a configured token).
+    There is no unauthenticated mode: every ``/api/*`` request must carry
+    ``Authorization: Bearer <token>``. ``/health`` and other non-``/api`` routes
+    stay open. An empty token fails closed — nothing verifies against it.
     """
 
     def __init__(
         self,
         app: ASGIApp,
         *,
-        token: str | None,
+        token: str,
         protected_prefixes: tuple[str, ...] = PROTECTED_PREFIXES,
     ) -> None:
         super().__init__(app)
@@ -51,14 +53,13 @@ class BearerAuthMiddleware(BaseHTTPMiddleware):
         self._protected_prefixes = protected_prefixes
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        if (
-            self._token
-            and is_protected_path(request.url.path, self._protected_prefixes)
-            and not verify_bearer_token(request.headers.get("authorization"), self._token)
-        ):
-            return JSONResponse(
-                status_code=401,
-                content={"detail": "Unauthorized"},
+        protected = is_protected_path(request.url.path, self._protected_prefixes)
+        authorized = verify_bearer_token(request.headers.get("authorization"), self._token)
+        if protected and not authorized:
+            return error_response(
+                401,
+                "unauthorized",
+                "Missing or invalid bearer token.",
                 headers={"WWW-Authenticate": "Bearer"},
             )
         return await call_next(request)

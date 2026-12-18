@@ -5,6 +5,7 @@ import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import bagelFontUrl from '@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2?url';
 import './styles/base.css';
 import './styles/hero.css';
+import './styles/jelly.css';
 import './styles/who.css';
 import './styles/day.css';
 import './styles/split.css';

@@ -151,7 +151,9 @@
   width: auto;
   max-width: 100%;
   height: clamp(230px, 25vw, 310px);
-  overflow: visible;
+}
+
+.day-doodle > .jelly-doodle-svg {
   filter: drop-shadow(0 22px 18px rgba(43, 23, 18, 0.2));
 }
 
